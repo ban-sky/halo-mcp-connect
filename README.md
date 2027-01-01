@@ -1,6 +1,6 @@
 # halo-mcp-connect
 
-把 [DSH](https://github.com/deepseek-ai/dsh) 连接到 Halo 博客的 MCP 服务，让智能体直接搜索、阅读和撰写文章，管理页面、分类、标签、评论与附件。
+把 [DSH](https://github.com/deepseek-ai/deepseek-harness) 连接到 Halo 博客的 MCP 服务，让智能体直接搜索、阅读和撰写文章，管理页面、分类、标签、评论与附件。
 
 ```
 DSH (MCP 客户端) ──HTTP──▶ Halo /mcp (MCP 服务插件) ──▶ Halo REST API
