@@ -9,7 +9,7 @@
  * This host half owns a small authenticated route instead:
  *
  *   GET  /api/halo-mcp-connect/config   read url / token presence / timeouts
- *   PUT  /api/halo-mcp-connect/config   write them and re-apply the entry
+ *   POST /api/halo-mcp-connect/config   write them and re-apply the entry
  *
  * The write goes through `configEditor.edit`, which persists the profile patch
  * and reconciles the entry through the normal Loader path. Loader disposes the
@@ -27,6 +27,8 @@
  * @module halo-mcp-connect
  */
 
+import { readFileSync } from 'node:fs'
+
 /** Loader row id mounted by `cordis.patch.yml`. */
 const ENTRY_ID = 'mcp-halo'
 
@@ -36,8 +38,26 @@ const ROUTE = '/api/halo-mcp-connect/config'
 /** `mcp__<serverName>__<tool>` prefix of the mounted MCP server. */
 const TOOL_PREFIX = 'mcp__halo__'
 
-/** Version echoed in the pre-flight `clientInfo`. */
-const VERSION = '1.3.0'
+/**
+ * Version echoed in the pre-flight `clientInfo`. It is read from the package
+ * manifest at runtime so an automatic version bump cannot leave a stale
+ * client identity behind. The manifest ships at the package root.
+ */
+export const VERSION = readManifestVersion()
+
+/**
+ * Read `version` from the package manifest beside this module.
+ * @returns {string} Package version, or `0.0.0` when the manifest cannot be read.
+ */
+function readManifestVersion() {
+  try {
+    const manifest = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
+    if (typeof manifest?.version === 'string' && manifest.version !== '') return manifest.version
+  } catch {
+    // Fall through: the probe still works, the identity is just generic.
+  }
+  return '0.0.0'
+}
 
 /** MCP protocol revision this client speaks during the probe. */
 const PROTOCOL_VERSION = '2025-06-18'
@@ -57,7 +77,7 @@ export function apply(ctx) {
       () =>
         child.connection.fetch.register({
           path: ROUTE,
-          methods: ['GET', 'PUT'],
+          methods: ['GET', 'POST'],
           requestBody: 'buffered',
           fetch: (request) => handle(child, request),
         }),
@@ -94,8 +114,7 @@ async function handle(ctx, request) {
     if (error instanceof PreflightError) {
       return json(502, failure('preflight-failed', error.message))
     }
-    const message = error instanceof Error ? error.message : String(error)
-    if (/no longer active/i.test(message)) {
+    if (isInactiveError(error)) {
       return json(
         409,
         failure(
@@ -104,7 +123,7 @@ async function handle(ctx, request) {
         ),
       )
     }
-    return json(400, failure('save-failed', message))
+    return json(400, failure('save-failed', error instanceof Error ? error.message : String(error)))
   }
 }
 
@@ -273,8 +292,7 @@ async function edit(ctx, entry, change) {
     await ctx.configEditor.edit(entry, (previous) => change(isRecord(previous) ? previous : {}))
     return
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
-    if (!/no longer active/i.test(message)) throw error
+    if (!isInactiveError(error)) throw error
   }
   const revived = await revive(ctx)
   const again = findEntry(ctx)
@@ -399,14 +417,31 @@ function normalizedUrl(value) {
  * @param {import('@deepseek-ai/cordis').Context} ctx - Host context.
  * @returns {number} Number of `mcp__halo__*` tool schemas, 0 when unavailable.
  */
-function countTools(ctx) {
+export function countTools(ctx) {
   const registry = ctx.get('tools')
-  if (registry === undefined || typeof registry.schemas !== 'function') return 0
+  if (registry === undefined) return 0
   try {
-    return registry.schemas().filter((schema) => typeof schema?.name === 'string' && schema.name.startsWith(TOOL_PREFIX)).length
+    let tools
+    if (typeof registry.getAll === 'function') tools = registry.getAll()
+    else if (typeof registry.schemas === 'function') tools = registry.schemas()
+    else return 0
+    if (!Array.isArray(tools)) return 0
+    return tools.filter((tool) => typeof tool?.name === 'string' && tool.name.startsWith(TOOL_PREFIX)).length
   } catch {
     return 0
   }
+}
+
+/**
+ * Whether a `configEditor.edit` failure means the target entry is gone.
+ * DSH 0.3.0-rc.5 says "no longer available"; older releases said "no longer
+ * active". Both keep the automatic revive path working.
+ * @param {unknown} error - Failure thrown by `configEditor.edit`.
+ * @returns {boolean} Whether the entry can be revived by toggling it.
+ */
+export function isInactiveError(error) {
+  const message = error instanceof Error ? error.message : String(error)
+  return /no longer (?:active|available)/i.test(message)
 }
 
 /**

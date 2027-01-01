@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.0
+
+- 适配 DSH 0.3.0-rc.5 基线：`package.json` 新增 `dshVersion: "0.3.0-rc.5"` 与
+  `engines.dsh: "^0.3.0-rc.5"`；预检请求的 `clientInfo.version` 改为运行时读取
+  `package.json`，自动升级插件版本后不会错位。
+- 配置写入接口由 PUT 改为 POST，客户端与 README 同步；路由路径和业务行为不变。
+- 修复工具计数：DSH 0.3.0-rc.5 的 `tools` 服务只提供 `getAll()`，现在优先调用
+  `getAll()` 并兼容旧的 `schemas()`，保存后的工具刷新等待重新生效。
+- 兼容 `ConfigEditor` 过期条目的新旧错误文案（`no longer available` /
+  `no longer active`），保留失败条目自动禁用再启用的恢复行为。
+- 新增本地维护脚本与 GitHub Actions：DSH API 契约检查、自动适配 DSH 最新版本、
+  打包与产物校验、Release 发布，以及契约失败时自动创建或更新 Issue。
+
 ## 1.3.0
 
 - 修复“无法保存”：保存前用候选地址与密钥真实调用一次 MCP `initialize`，

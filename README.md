@@ -11,10 +11,14 @@ DSH (MCP 客户端) ──HTTP──▶ Halo /mcp (MCP 服务插件) ──▶ H
 | 部分 | 文件 | 作用 |
 | --- | --- | --- |
 | 配置补丁 | `cordis.patch.yml` | 向 profile 插入 `mcp-halo`（`@deepseek-ai/dsh-mcp-client`）和本 bundle 的 Host 半身 |
-| Host 半身 | `index.js` | 提供 `GET/PUT /api/halo-mcp-connect/config`，校验参数并通过 `configEditor.edit()` 重写 `mcp-halo` 配置 |
+| Host 半身 | `index.js` | 提供 `GET/POST /api/halo-mcp-connect/config`，校验参数并通过 `configEditor.edit()` 重写 `mcp-halo` 配置 |
 | Client 半身 | `client.js` | 在「设置 → 插件 → halo-mcp-connect」页面渲染“Halo 博客连接”卡片（地址、密钥、重连） |
 
 保存配置时 DSH 的 Loader 会重新应用 `mcp-halo` 条目，MCP 客户端随之重连并重新拉取工具列表——**不需要重启 `dsh web`**。
+
+适配基线：**DSH 0.3.0-rc.5**（`package.json` 的 `dshVersion`；`engines.dsh` 为 `^0.3.0-rc.5`）。
+插件自身版本独立递增，当前发布产物见 [Releases](https://github.com/ban-sky/halo-mcp-connect/releases)，
+变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 前置条件
 
@@ -26,6 +30,38 @@ DSH (MCP 客户端) ──HTTP──▶ Halo /mcp (MCP 服务插件) ──▶ H
 3. 确认站点地址，MCP 端点为 `https://<你的站点>/mcp`。
 
 ## 安装
+
+发布产物为 `halo-mcp-connect-1.4.0.tgz` 与 `halo-mcp-connect-1.4.0.tgz.sha256`，由
+GitHub Actions 构建并上传到 [Releases](https://github.com/ban-sky/halo-mcp-connect/releases)。
+请始终从 Release 下载，不要使用本地构建产物。
+
+### 从 GitHub Release 下载安装（推荐）
+
+```sh
+gh release download v1.4.0 --repo ban-sky/halo-mcp-connect
+# 或直接下载 tarball 与校验文件
+curl -fLO https://github.com/ban-sky/halo-mcp-connect/releases/download/v1.4.0/halo-mcp-connect-1.4.0.tgz
+curl -fLO https://github.com/ban-sky/halo-mcp-connect/releases/download/v1.4.0/halo-mcp-connect-1.4.0.tgz.sha256
+```
+
+校验（macOS / Linux）：
+
+```sh
+shasum -a 256 -c halo-mcp-connect-1.4.0.tgz.sha256
+# 或
+sha256sum -c halo-mcp-connect-1.4.0.tgz.sha256
+```
+
+安装到 `web` profile（桌面版把 `web` 换成 `desktop`）：
+
+```sh
+dsh plugin --profile web add /absolute/path/halo-mcp-connect-1.4.0.tgz
+```
+
+如果 `dsh` 不在终端 PATH 中，也可以在 DSH 会话里让 Agent 使用 `plugin_manager` 的
+`install_bundle`，`target` 填 tarball 的绝对路径。安装后重启 `dsh web` 或重新加载应用窗口。
+
+### 从本地目录安装
 
 方式一：DSH Web 侧栏 → **插件** → 安装 → 选择本目录。
 
@@ -95,6 +131,19 @@ dsh plugin --profile web add /path/to/halo-mcp-connect
   `failOnStartupError: false`，正常不会再把客户端条目“锁死”；若历史上已锁死，
   在插件页把本插件禁用再启用一次即可恢复，然后重新保存。
 
+## 自动维护
+
+- `update-dsh.yml` 每天 02:23 UTC（北京时间 10:23）及手动触发时查询 npm 上
+  `@deepseek-ai/dsh` 的 `dist-tags.latest`，并用 `scripts/check-dsh.mjs` 校验插件依赖的
+  DSH 公开 API 契约。
+- 校验通过后，`scripts/version.mjs update-dsh` 将插件次版本号 +1，更新
+  `package.json` 的 `version`、`dshVersion`、`engines.dsh`、README 和 CHANGELOG，
+  随后提交、打标签 `v<插件版本>` 并推送，由 `release.yml` 构建并发布 Release。
+- 校验失败时不提交代码，而是创建或更新标题为 `DSH <版本> compatibility check failed` 的 Issue。
+- 本地等价命令：`npm run check:dsh`、`npm test`、`npm run verify`、`npm run pack`、
+  `npm run check:artifact`、`npm run version:detect`、
+  `npm run version:update-dsh -- --target <版本>`、`npm run version:notes`。
+
 ## 安全
 
 - 本仓库的 `cordis.patch.yml` 不含任何 Token；真实密钥保存在 profile 的
@@ -107,11 +156,7 @@ dsh plugin --profile web add /path/to/halo-mcp-connect
 
 ## 版本
 
-- `1.3.0` — 修复“保存失败/配置锁死”：保存前做 MCP 初始化探测，URL 自动补 `/mcp`，
-  固定 `failOnStartupError: false`，失败时给出中文原因并可自动尝试恢复。
-- `1.2.0` — 新增 Host/Client 半身：插件页“Halo 博客连接”配置卡片，保存即热重连、刷新 MCP 工具。
-- `1.1.0` — 配置化改造：站点地址与 MCP Token 移至补丁层；补充文档与发布说明。
-- `1.0.0` — 首个可用版本。
+当前适配 DSH 0.3.0-rc.5。版本历史与每版变更见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## License
 

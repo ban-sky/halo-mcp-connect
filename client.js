@@ -140,7 +140,7 @@ window.__ModuleLoader__.load({
      */
     const writeConfig = (body) =>
       request(ROUTE, {
-        method: 'PUT',
+        method: 'POST',
         headers: { 'content-type': 'application/json', accept: 'application/json' },
         body: JSON.stringify(body),
       })

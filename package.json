@@ -1,11 +1,24 @@
 {
   "name": "halo-mcp-connect",
-  "version": "1.3.0",
+  "version": "1.4.0",
+  "dshVersion": "0.3.0-rc.5",
   "private": true,
   "description": "Connect DeepSeek Harness (DSH) to a Halo blog through the Halo MCP server plugin, with a settings card and hot reload.",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=20",
+    "dsh": "^0.3.0-rc.5"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "verify": "node scripts/verify.mjs",
+    "pack": "node scripts/pack.mjs",
+    "check:artifact": "node scripts/check-artifact.mjs",
+    "check:dsh": "node scripts/check-dsh.mjs",
+    "version:detect": "node scripts/version.mjs detect",
+    "version:update-dsh": "node scripts/version.mjs update-dsh",
+    "version:notes": "node scripts/version.mjs notes",
+    "version:bump-patch": "node scripts/version.mjs bump-patch"
   },
   "exports": {
     ".": "./index.js",
