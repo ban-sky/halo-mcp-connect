@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0 — 2027-01-02
+
+### Changed
+
+- Automatically adapted to DSH 0.4.0-rc.2 after the plugin contract checks passed: bumped `dshVersion`, `engines.dsh`, release links, and install examples.
+
 ## 1.4.0
 
 - 适配 DSH 0.3.0-rc.5 基线：`package.json` 新增 `dshVersion: "0.3.0-rc.5"` 与

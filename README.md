@@ -16,7 +16,7 @@ DSH (MCP 客户端) ──HTTP──▶ Halo /mcp (MCP 服务插件) ──▶ H
 
 保存配置时 DSH 的 Loader 会重新应用 `mcp-halo` 条目，MCP 客户端随之重连并重新拉取工具列表——**不需要重启 `dsh web`**。
 
-适配基线：**DSH 0.3.0-rc.5**（`package.json` 的 `dshVersion`；`engines.dsh` 为 `^0.3.0-rc.5`）。
+适配基线：**DSH 0.4.0-rc.2**（`package.json` 的 `dshVersion`；`engines.dsh` 为 `^0.4.0-rc.2`）。
 插件自身版本独立递增，当前发布产物见 [Releases](https://github.com/ban-sky/halo-mcp-connect/releases)，
 变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 
@@ -31,31 +31,31 @@ DSH (MCP 客户端) ──HTTP──▶ Halo /mcp (MCP 服务插件) ──▶ H
 
 ## 安装
 
-发布产物为 `halo-mcp-connect-1.4.0.tgz` 与 `halo-mcp-connect-1.4.0.tgz.sha256`，由
+发布产物为 `halo-mcp-connect-1.5.0.tgz` 与 `halo-mcp-connect-1.5.0.tgz.sha256`，由
 GitHub Actions 构建并上传到 [Releases](https://github.com/ban-sky/halo-mcp-connect/releases)。
 请始终从 Release 下载，不要使用本地构建产物。
 
 ### 从 GitHub Release 下载安装（推荐）
 
 ```sh
-gh release download v1.4.0 --repo ban-sky/halo-mcp-connect
+gh release download v1.5.0 --repo ban-sky/halo-mcp-connect
 # 或直接下载 tarball 与校验文件
-curl -fLO https://github.com/ban-sky/halo-mcp-connect/releases/download/v1.4.0/halo-mcp-connect-1.4.0.tgz
-curl -fLO https://github.com/ban-sky/halo-mcp-connect/releases/download/v1.4.0/halo-mcp-connect-1.4.0.tgz.sha256
+curl -fLO https://github.com/ban-sky/halo-mcp-connect/releases/download/v1.5.0/halo-mcp-connect-1.5.0.tgz
+curl -fLO https://github.com/ban-sky/halo-mcp-connect/releases/download/v1.5.0/halo-mcp-connect-1.5.0.tgz.sha256
 ```
 
 校验（macOS / Linux）：
 
 ```sh
-shasum -a 256 -c halo-mcp-connect-1.4.0.tgz.sha256
+shasum -a 256 -c halo-mcp-connect-1.5.0.tgz.sha256
 # 或
-sha256sum -c halo-mcp-connect-1.4.0.tgz.sha256
+sha256sum -c halo-mcp-connect-1.5.0.tgz.sha256
 ```
 
 安装到 `web` profile（桌面版把 `web` 换成 `desktop`）：
 
 ```sh
-dsh plugin --profile web add /absolute/path/halo-mcp-connect-1.4.0.tgz
+dsh plugin --profile web add /absolute/path/halo-mcp-connect-1.5.0.tgz
 ```
 
 如果 `dsh` 不在终端 PATH 中，也可以在 DSH 会话里让 Agent 使用 `plugin_manager` 的
@@ -156,7 +156,7 @@ dsh plugin --profile web add /path/to/halo-mcp-connect
 
 ## 版本
 
-当前适配 DSH 0.3.0-rc.5。版本历史与每版变更见 [CHANGELOG.md](CHANGELOG.md)。
+当前适配 DSH 0.4.0-rc.2。版本历史与每版变更见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## License
 
